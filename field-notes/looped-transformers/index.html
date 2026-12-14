@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A Transformer That Reuses the Same Block · Forge Lab Notes</title><style>:root{--ink:#172739;--muted:#4c5c6c;--accent:#116953;--paper:#fcfbf8;--line:#d7dedc;--panel:#f0f5f2;--navy:#10253a;--seafoam:#aee2cd;color:var(--ink);background:var(--paper);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0}
+a{color:var(--accent);text-underline-offset:.2em}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #247b65;outline-offset:4px}
+.skip{position:absolute;left:12px;top:-80px;background:white;color:var(--ink);padding:10px;z-index:1}
+.skip:focus{top:8px}
+.site-head{background:var(--paper);border-bottom:1px solid var(--line)}
+.head-inner,.foot{max-width:1120px;margin:auto;padding:15px clamp(16px,4vw,36px);display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:750;font-size:.98rem}
+.brandmark{display:grid;place-items:center;background:var(--navy);color:var(--seafoam);width:30px;height:30px;border-radius:6px;font-family:Georgia,serif;font-weight:bold}
+.section-link{font-size:.72rem;letter-spacing:.08em;font-weight:750;color:var(--accent);text-align:right}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px;background:var(--navy);color:#fff;padding:clamp(30px,7vw,70px) clamp(18px,6vw,74px);max-width:1120px;margin:0 auto}
+.eyebrow{font-size:.77rem;letter-spacing:.15em;font-weight:760;margin:0 0 12px;color:var(--accent)}
+.hero .eyebrow{color:var(--seafoam)}
+.eyebrow span,.byline span{margin:0 5px;opacity:.74}
+h1,h2,h3{line-height:1.12;letter-spacing:-.025em}
+h1{font:700 clamp(2.35rem,6.3vw,4.35rem)/1.03 Georgia,serif;max-width:15ch;margin:0;letter-spacing:-.042em}
+.hero .dek{font-size:clamp(1.04rem,2.3vw,1.3rem);color:#dfebef;max-width:48ch;line-height:1.48;margin:20px 0}
+.byline{font-size:.93rem;color:var(--seafoam);margin-bottom:0}
+.hero-icon{width:clamp(115px,22vw,235px);color:#b7e9d3;opacity:.62}
+.reading{max-width:1120px;margin:auto;display:grid;grid-template-columns:168px minmax(0,770px);gap:clamp(22px,5vw,58px);padding:40px clamp(16px,4vw,36px) 62px}
+.contents{align-self:start;position:sticky;top:20px;border-left:2px solid var(--line);padding:0 0 0 14px}
+.contents p{font-size:.73rem;font-weight:750;letter-spacing:.11em;margin:0 0 10px;color:var(--muted)}
+.contents ol{padding:0;list-style:none;margin:0}
+.contents li{margin:0 0 10px}
+.contents a{font-size:.9rem;line-height:1.3}
+article{font-size:1.065rem;line-height:1.68;min-width:0}
+article>p:first-child{margin-top:0}
+article h2{font:700 clamp(1.62rem,4.5vw,2.15rem)/1.12 Georgia,serif;margin:2.05em 0 .62em;padding-top:.55em;border-top:1px solid var(--line);scroll-margin-top:12px}
+article h3{font-size:1.22rem;margin:1.45em 0 .4em}
+article p{margin:.75em 0}
+li+li{margin-top:.38em}
+article ul{padding-left:1.38em}
+code,pre{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
+p code,li code{background:#eaf1ee;color:#134e47;padding:.12em .28em;border-radius:3px;font-size:.9em;overflow-wrap:anywhere}
+pre{padding:14px 16px;background:#13273a;color:#f1f5f7;border-radius:7px;overflow:auto;font-size:.85rem;line-height:1.5;margin:0}
+.sourceCode{margin:1em 0}
+.cell{margin:1.25em 0 1.5em;border:1px solid var(--line);background:var(--panel);border-radius:8px;overflow:hidden}
+.cell pre,.cell .sourceCode{border-radius:0;margin:0}
+.cell pre.text{background:#e9f2ee;color:#17493f;border-top:1px solid var(--line)}
+.cell-label{font-size:.77rem;letter-spacing:.06em;font-weight:740;padding:8px 13px;background:#e3efe9;color:#245047}
+div.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem;line-height:1.34;font-variant-numeric:tabular-nums;margin:1em 0}
+th,td{padding:8px;border-bottom:1px solid var(--line)}
+th{background:#eaf1ed}
+th:first-child,td:first-child{text-align:left;min-width:112px}
+th:not(:first-child),td:not(:first-child){text-align:right;white-space:nowrap}
+figure{margin:1.2em 0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:.9rem;color:var(--muted);padding:9px 3px 0}
+.foot{border-top:1px solid var(--line);font-size:.88rem;color:var(--muted);flex-wrap:wrap}
+.index{max-width:780px;padding:68px 22px 100px;margin:auto}
+.index h1{color:var(--navy)}
+.index-dek{font-size:1.15rem;color:var(--muted);line-height:1.5}
+.index section{margin-top:46px}
+.index h2{font:700 1.65rem Georgia,serif}
+.entry{display:block;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:22px;text-decoration:none;background:#fff;color:var(--ink)}
+.entry:hover{background:var(--panel)}
+.entry h3{font:700 1.65rem Georgia,serif;margin:.15em 0}
+.entry p:not(.eyebrow){line-height:1.55;color:var(--muted)}
+.entry-link{display:inline-block;margin-top:5px;color:var(--accent);font-weight:740;text-decoration:underline}
+@media(max-width:700px){.reading{grid-template-columns:minmax(0,1fr);padding-top:23px;gap:25px}.contents{position:static}.contents ol{display:flex;flex-wrap:wrap;column-gap:14px}.contents li{margin-bottom:5px}.hero{display:block}.hero-icon{display:none}}
+pre .co{color:#abcbc2} pre .kw,pre .cf{color:#a8caff} pre .st{color:#f0c18f} pre .bu,pre .dv,pre .fl{color:#b6e3c5} pre .fu{color:#e5ccff}
+.puzzle{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;background:var(--panel);padding:14px 17px;margin:1em 0}
+article .puzzle-label{font-size:.76rem;letter-spacing:.12em;font-weight:760;color:var(--accent);margin:0 0 10px}
+.puzzle-arrows{display:flex;flex-wrap:wrap;gap:8px}
+.puzzle-arrows code{font-weight:700;border:1px solid var(--line);padding:3px 8px;background:#fff;white-space:nowrap}
+.puzzle details{border-top:1px solid var(--line);margin-top:13px;padding-top:2px}
+.puzzle summary{padding:10px 2px;min-height:44px;width:fit-content;font-size:1rem;color:var(--accent);font-weight:730;cursor:pointer}
+.puzzle summary:focus-visible{outline:3px solid #247b65;outline-offset:2px}
+.puzzle details p{margin:.2em 0 .5em}
+</style>
+<link rel="canonical" href="https://hogred.github.io/joe-faith/field-notes/looped-transformers/">
+<meta name="description" content="Three small NumPy Transformers, one shuffled-arrow puzzle, and what four passes did and did not learn.">
+<meta property="og:title" content="A Transformer That Reuses the Same Block">
+<meta property="og:description" content="Three small NumPy Transformers, one shuffled-arrow puzzle, and what four passes did and did not learn.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://hogred.github.io/joe-faith/field-notes/looped-transformers/">
+<meta property="og:image" content="https://hogred.github.io/joe-faith/field-notes/looped-transformers/accuracy-by-hop.png">
+<meta property="og:image:width" content="1148">
+<meta property="og:image:height" content="686">
+<meta property="og:image:alt" content="Test accuracy by hop count, with one dot per training run">
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="head-inner"><a class="brand" href="../../#thinking"><span class="brandmark" aria-hidden="true">F</span>Forge Lab Notes</a><a class="section-link" href="../../#thinking">Field Notes</a></div></header>
+<main id="main"><section class="hero"><div class="hero-inner"><p class="eyebrow">FORGE LAB NOTE 01 <span> / </span> RESEARCH NOTE</p>
+<h1>A Transformer That Reuses the Same Block</h1><p class="dek">What does a small NumPy Transformer learn when we give it four passes through the same weights?</p><p class="byline">Dr. Joe Faith <span>·</span> NumPy from scratch</p></div>
+<svg class="hero-icon" viewBox="0 0 210 150" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="70" y="35" width="70" height="80" rx="12"/><path d="M70 58H36v67h138V24h-20m5-7-7 7 7 7"/><path d="M88 63h34M88 75h34M88 87h24"/><circle cx="36" cy="58" r="4"/><circle cx="174" cy="125" r="4"/></g></svg></section><div class="reading"><nav class="contents" aria-label="On this page"><p>IN THIS NOTE</p><ol><li><a href="#what-the-two-papers-contributed">What the two papers
+contributed</a></li><li><a href="#the-puzzle">The puzzle</a></li><li><a href="#building-it-from-scratch-in-numpy">Building it from scratch in
+NumPy</a></li><li><a href="#methodology-and-setup">Methodology and setup</a></li><li><a href="#findings">Findings</a></li><li><a href="#reading">Reading</a></li></ol></nav><article><p>I’m starting a series where I build things I’m curious about and
+share what I learn along the way. I’m calling it Dr. Joe’s Forge Lab
+Notes, after The Forge, the AI student lounge we recently dedicated at
+Harding.</p>
+<p>I was interested to see what happens when a Transformer reuses the
+same block instead of learning a new one at every layer. So I built
+those versions and a one-pass baseline in NumPy and gave them a puzzle I
+could solve with pencil and paper: follow a set of arrows. Repeating the
+block helped it find the next arrow. Following a chain was another
+story.</p>
+<p>I built the model, backpropagation, and training loop from scratch in
+NumPy. The code excerpts and saved outputs below come from that teaching
+notebook.</p>
+<h2 id="what-the-two-papers-contributed">What the two papers
+contributed</h2>
+<h3 id="universal-transformers">Universal Transformers</h3>
+<p>Dehghani et al. introduced a Transformer that repeatedly refines the
+same sequence of hidden states. All token positions can exchange
+information through self-attention on each pass, and the same transition
+is reused at the next depth step. A positional signal tells the model
+where a token sits; a step signal tells it which refinement pass it is
+on. The paper also explores adaptive halting, where different positions
+can stop updating after different numbers of passes. The idea I borrowed
+is recurrence across <strong>depth</strong>: run the same transformation
+on the state it just produced. <a
+href="https://arxiv.org/pdf/1807.03819#page=2">Universal Transformers,
+§2</a></p>
+<p>That gives us an RNN-like pattern: repeat the operation, and reuse
+the same parameters at each pass. In Dehghani et al.’s copy, reverse,
+and addition experiments, the standard Transformer struggled when tested
+on sequences of length 400 after training on length 40. <a
+href="https://arxiv.org/pdf/1807.03819#page=7"><em>Universal
+Transformers</em>, §3.4 and Table 4</a> The main goal of combining this
+RNN-like quality with the Transformer is to get both the
+parallelizability and global receptive field inherent in the Transformer
+with the recurrent inductive bias of the RNN. This feature of the RNN
+seems to be well-suited to various algorithmic problems. One thing I
+believe it is important to realize is that the UT does not recurse over
+the positions of the input but rather the revisions of the vector
+representations of each position. <a
+href="https://arxiv.org/pdf/1807.03819#page=2"><em>Universal
+Transformers</em>, Figure 1</a></p>
+<h3 id="reasoning-with-latent-thoughts">Reasoning with Latent
+Thoughts</h3>
+<p>Saunshi et al. used a simpler loop to ask a more specific question:
+can extra computation stand in for some of the weights in a deeper
+model? They compare a shallow model, a model that reuses the same layer
+or stack across passes, and a deeper model with distinct weights at each
+layer. On their 32-hop induction task, for example, one layer used once
+scored 49.0%, one layer looped six times scored 99.5%, and six distinct
+layers scored 99.6%. They also give a theoretical construction for
+solving that task with logarithmically many loops. That construction
+shows what a looped model <em>can</em> do; it doesn’t show the trained
+models used that algorithm. I borrowed the three-way comparison, not
+their benchmark. <a
+href="https://arxiv.org/pdf/2502.17416#page=4">Reasoning with Latent
+Thoughts, §2 and Table 1</a> · <a
+href="https://arxiv.org/pdf/2502.17416#page=12">§5.3</a></p>
+<p>It is also important to note that there are four central claims made
+in this paper that I believe are important to keep in mind (<a
+href="https://arxiv.org/html/2502.17416v1#S1">Saunshi et al., §1:
+Introduction</a>):</p>
+<ul>
+<li>“Many reasoning problems require depth but not necessarily
+parameters. That is, they can be solved via looped models.”</li>
+<li>“For language modeling, looped models have an inductive bias towards
+good reasoning despite having worse perplexity and memorization to an
+iso-flop non-looped model.”</li>
+<li>“Looped models generate latent thoughts and can, in theory, simulate
+CoT reasoning.”</li>
+<li>“Looping-inspired regularization can leverage this inductive bias
+towards better reasoning.”</li>
+</ul>
+<p>Quoted from <a href="https://arxiv.org/html/2502.17416v1#S1">Saunshi
+et al., <em>Reasoning with Latent Thoughts</em>, §1 (v1)</a>, <a
+href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+Formatting adapted.</p>
+<h2 id="the-puzzle">The puzzle</h2>
+<div class="puzzle">
+<p class="puzzle-label">
+TRY IT FIRST
+</p>
+<p class="puzzle-arrows">
+<code>C → D</code> <code>A → B</code> <code>B → C</code>
+</p>
+<p>
+<strong>Start at A. Where do you land after three hops?</strong>
+</p>
+<details>
+<summary>
+Reveal the path
+</summary>
+<p>
+<code>A → B → C → D</code>. You land at <strong>D</strong>. At each hop,
+find the arrow that starts where you are. Its destination becomes your
+starting point for the next hop.
+</p>
+</details>
+</div>
+<p>Keep one question in mind as you read: <strong>If the model gets four
+passes, does that mean it can follow four arrows?</strong></p>
+<p>In the notebook, all eight labeled nodes form a directed cycle. Every
+example shows the eight shuffled arrows, a start node, and a hop count
+from one to four. The answer key follows the successor map directly. The
+model sees the puzzle and trains on the final destination; it isn’t
+shown the intermediate stops.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># generate the correct label; this is not the model</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>node <span class="op">=</span> start</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(hops):</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    node <span class="op">=</span> successor[node]</span></code></pre></div>
+<h2 id="building-it-from-scratch-in-numpy">Building it from scratch in
+NumPy</h2>
+<h3 id="encode-the-arrows-and-the-question">Encode the arrows and the
+question</h3>
+<p>Each arrow becomes one row with separate one-hot slots for its source
+and destination. A ninth row holds the start node, the hop count, and a
+flag that marks it as the query. A learned projection maps these rows to
+hidden vectors. I leave out row-position embeddings because the order of
+the arrows should not matter. The notebook checks that reordering the
+arrows leaves the answer scores unchanged.</p>
+<div class="cell">
+<div class="cell-label">
+A batch of eight puzzles
+</div>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>x, y, examples <span class="op">=</span> make_batch(np.random.default_rng(<span class="dv">2026</span>), batch_size<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;inputs:&quot;</span>, x.shape, <span class="st">&quot;labels:&quot;</span>, y.shape)</span></code></pre></div>
+<div class="cell-label output-label">
+Saved output
+</div>
+<pre class="text"><code>inputs: (8, 9, 21) labels: (8,)</code></pre>
+</div>
+<h3 id="build-one-attention-block">Build one attention block</h3>
+<p>Each row produces a query, a key, and a value. A query scores the
+keys of all rows; scaled dot products and softmax turn those scores into
+weights. The weighted sum of the values lets rows exchange information.
+A small feed-forward network then transforms each row on its own.
+Residual connections carry the previous representation forward (<a
+href="https://arxiv.org/abs/1512.03385">He et al., <em>Deep Residual
+Learning for Image Recognition</em></a>). Layer normalization acts on
+the features within each row (<a
+href="https://arxiv.org/abs/1607.06450">Ba, Kiros, and Hinton, <em>Layer
+Normalization</em></a>). After the last block, a linear classifier reads
+the query row and scores the eight possible destinations.</p>
+<p>In symbols, the attention step is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>softmax</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>Q</mi><msup><mi>K</mi><mi>⊤</mi></msup><mi>/</mi><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt><mo stretchy="true" form="postfix">)</mo></mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">\operatorname{softmax}(QK^\top/\sqrt{d_k})V</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>k</mi></msub><annotation encoding="application/x-tex">d_k</annotation></semantics></math>
+is the key width. Softmax runs over the rows being read.</p>
+<h3 id="put-the-block-in-a-loop">Put the block in a loop</h3>
+<p>The three schedules are <code>[A]</code>, <code>[A, A, A, A]</code>,
+and <code>[A, B, C, D]</code>. In the middle schedule, all four entries
+point to the <strong>same</strong> block. The weights stay put, but the
+input to each application is the hidden state produced by the previous
+one. This first experiment uses fixed depth; it leaves out the Universal
+Transformer’s step signals and adaptive halting.</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># same forward loop for all three schedules</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> block <span class="kw">in</span> schedule:</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    h, attention <span class="op">=</span> transformer_block(h, block)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># read the final hidden state of the question row</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>logits <span class="op">=</span> h[:, <span class="op">-</span><span class="dv">1</span>, :] <span class="op">@</span> params[<span class="st">&quot;W_out&quot;</span>] <span class="op">+</span> params[<span class="st">&quot;b_out&quot;</span>]</span></code></pre></div>
+<p><strong>Walk one puzzle through the model.</strong> Take the “start
+at A, go three hops” question from above. Number the nodes A = 0 through
+H = 7. The <code>A → B</code> arrow row has ones in columns
+<code>0</code> (source A) and <code>9</code> (destination B). The query
+row has ones in <code>0</code> (start A), <code>18</code> (three hops),
+and <code>20</code> (this row is the question). Everything else in those
+two rows is zero. In particular, the query’s destination slots are
+blank: D is the answer key, not part of the input.</p>
+<p>Each of the nine rows goes from 21 input features to a 16-number
+hidden vector. After the last pass, <code>h[:, -1, :]</code> picks the
+updated query row, and the classifier gives it eight scores, one for
+each possible destination. The highest score is the prediction; it is
+correct if D wins. <strong>The hop count sets the question. The pass
+count sets how often the looped model updates its hidden
+vectors.</strong> The looped model runs four passes even for a one-hop
+question.</p>
+<div class="cell">
+<div class="cell-label">
+Same weights, different numbers of calls
+</div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># build three separate models with the same input format</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>models <span class="op">=</span> {</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># one block called once</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;shallow&quot;</span>: make_model(<span class="dv">1</span>, <span class="dv">1</span>, x.shape[<span class="op">-</span><span class="dv">1</span>]),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># one block called four times</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;looped&quot;</span>:  make_model(<span class="dv">1</span>, <span class="dv">4</span>, x.shape[<span class="op">-</span><span class="dv">1</span>]),</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="co"># four independently trainable blocks, each called once</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;deep&quot;</span>:    make_model(<span class="dv">4</span>, <span class="dv">1</span>, x.shape[<span class="op">-</span><span class="dv">1</span>]),</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co"># report each variant under its own name</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, model <span class="kw">in</span> models.items():</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># show compute depth in calls separately from trainable parameter count</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>name<span class="sc">:7s}</span><span class="ss">  passes=</span><span class="sc">{</span><span class="bu">len</span>(model[<span class="dv">1</span>])<span class="sc">}</span><span class="ss">  parameters=</span><span class="sc">{</span>parameter_count(model)<span class="sc">:,}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<div class="cell-label output-label">
+Saved output
+</div>
+<pre class="text"><code>shallow  passes=1  parameters=2,584
+looped   passes=4  parameters=2,584
+deep     passes=4  parameters=8,872</code></pre>
+</div>
+<h3 id="backpropagate-through-the-shared-weights">Backpropagate through
+the shared weights</h3>
+<p>Cross-entropy starts the backward pass at the destination scores.
+From there, the code walks backward through the classifier, residual
+paths, layer normalization, feed-forward network, and attention.
+<strong>Each call saves its own activations. All calls to the shared
+block add their parameter gradients to the same arrays.</strong> I
+checked this by making four independent copies with identical weights:
+their forward output matched, and their four gradients summed to the
+tied gradient. A finite-difference check independently confirmed
+selected entries. The NumPy Adam optimizer updates each unique weight
+array once per batch.</p>
+<div class="cell">
+<div class="cell-label output-label">
+Saved gradient check
+</div>
+<pre class="text"><code>Every tied block gradient equals the sum of its four copies.
+shared Wq         analytic=-0.117459  numeric=-0.117459
+shared W1         analytic=-0.317460  numeric=-0.317460
+input W_in        analytic=-0.741115  numeric=-0.741115
+classifier b_out  analytic=+0.103880  numeric=+0.103880</code></pre>
+</div>
+<h2 id="methodology-and-setup">Methodology and setup</h2>
+<p>I split by <strong>whole graphs</strong>, not by shuffled rows or
+individual questions. With eight labeled nodes, there are
+<code>7! = 5,040</code> distinct directed cycles. I assigned 4,032 to
+training, 504 to validation, and 504 to test, with no cycle appearing in
+multiple splits. The test set asks every start-node and hop-count
+question on every test cycle: <strong>16,128 puzzles</strong>, evenly
+divided across the four hop counts.</p>
+<p>All three models used one attention head, hidden width 16, and
+feed-forward width 32. I ran three paired seeds. For each seed, the
+variants saw the same batches in the same order, with 1,000 updates,
+batch size 64, and Adam at 0.003. I monitored 4,096 puzzles from 128
+validation graphs and evaluated the final checkpoints on all 504 test
+graphs. The one-pass and looped models match in parameter count; the
+looped and deep models match in number of block applications. Neither
+comparison measures wall-clock speed.</p>
+<h2 id="findings">Findings</h2>
+<p>The looped model averaged <strong>29.4%</strong> overall and the
+four-block model averaged <strong>29.5%</strong>, versus
+<strong>17.4%</strong> for one pass. That looks like a near tie with far
+fewer parameters, but the overall number hides where the gains came
+from. Most of the improvement was on one-hop questions.</p>
+<figure>
+<img width="1148" height="686" src="accuracy-by-hop.png" alt="Held-out accuracy for one to four hops. On the looped model, two runs are close to 100% at one hop and the third is at 18.3%. All models bunch near the 14.3% baseline for two to four hops.">
+<figcaption>
+<strong>Dots are individual runs. The line connects their
+averages.</strong> On one-hop puzzles, the looped model averaged 72.7%:
+two runs were nearly 100%, and the third was 18.3%. None scored near the
+average. The dots are nudged sideways so they don’t overlap; read
+accuracy from their height.
+</figcaption>
+</figure>
+<div class="table-wrap" role="region" aria-label="Accuracy comparison" tabindex="0"><table>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th style="text-align: right;">Parameters</th>
+<th style="text-align: right;">Block applications</th>
+<th style="text-align: right;">1 hop</th>
+<th style="text-align: right;">2 hops</th>
+<th style="text-align: right;">3 hops</th>
+<th style="text-align: right;">4 hops</th>
+<th style="text-align: right;">Overall</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>One block once</td>
+<td style="text-align: right;">2,584</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">20.5%</td>
+<td style="text-align: right;">16.9%</td>
+<td style="text-align: right;">16.3%</td>
+<td style="text-align: right;">15.8%</td>
+<td style="text-align: right;">17.4%</td>
+</tr>
+<tr class="even">
+<td>Shared block four times</td>
+<td style="text-align: right;">2,584</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">72.7%</td>
+<td style="text-align: right;">14.8%</td>
+<td style="text-align: right;">14.7%</td>
+<td style="text-align: right;">15.2%</td>
+<td style="text-align: right;">29.4%</td>
+</tr>
+<tr class="odd">
+<td>Four distinct blocks</td>
+<td style="text-align: right;">8,872</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">72.3%</td>
+<td style="text-align: right;">15.1%</td>
+<td style="text-align: right;">15.2%</td>
+<td style="text-align: right;">15.2%</td>
+<td style="text-align: right;">29.5%</td>
+</tr>
+</tbody>
+</table></div>
+<p>At two to four hops, both four-pass models stayed near the
+<strong>14.3%</strong> baseline of guessing uniformly among the seven
+nodes other than the start. One-hop performance also varied across
+seeds: two runs of the looped model got close to 100%, while the third
+got 18.3%. So the close overall scores are descriptive, not evidence of
+equivalence, and four passes aren’t evidence that the network learned to
+take four steps. The main takeaway from this is: <strong>repeating the
+block helped on one-hop puzzles in this setup, but didn’t reliably teach
+the model to follow a chain.</strong></p>
+<p>I hope this was helpful in explaining the idea of a loop-based
+Transformer and seeing how overall parameter count isn’t necessarily the
+“end-all, be-all” of Deep Learning.</p>
+<p>~ Dr. Joe, Forge Lab Notebook #1</p>
+<h2 id="reading">Reading</h2>
+<p><a
+href="https://research.google/pubs/universal-transformers/">Universal
+Transformers</a> (<a href="https://arxiv.org/pdf/1807.03819">PDF</a>) ·
+<a href="https://arxiv.org/abs/2502.17416">Reasoning with Latent
+Thoughts</a> (<a href="https://arxiv.org/pdf/2502.17416">PDF</a>)</p>
+</article></div></main>
+<footer class="foot"><span>Dr. Joe Faith · Forge Lab Notes</span><a href="../../#thinking">More Field Notes</a></footer>
+</body></html>
